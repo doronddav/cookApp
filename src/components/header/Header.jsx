@@ -4,6 +4,7 @@ import logo from '../../assets/tdng-logo.png';
 import classes from './header.module.scss';
 import OpenMenuBtn from '../menu/OpenMenuBtn';
 import Menu from '../menu/Menu';
+import NotificationBell from '../notifications/NotificationBell';
 
 const Header = () => {
   const [openMenu,setOpenMenu ]= useState(false)
@@ -13,6 +14,7 @@ const Header = () => {
         <div className={classes.logo}>
           <img src={logo} alt="Logo" /> 
         </div>
+        <NotificationBell />
         {/* <OpenMenuBtn setOpenMenu={setOpenMenu} openMenu={openMenu}/> */}
     </div>
       {/* <Menu  setOpenMenu={setOpenMenu} openMenu={openMenu}/> */}

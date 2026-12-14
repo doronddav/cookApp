@@ -1,0 +1,52 @@
+.bell {
+	position: absolute;
+	inset-inline-start: 1rem;
+	top: 50%;
+	transform: translateY(-50%);
+	width: 2.5rem;
+	height: 2.5rem;
+	border-radius: 50%;
+	border: 1.5px solid rgb(255 255 255 / 35%);
+	background: rgb(255 255 255 / 8%);
+	color: #fff;
+	display: grid;
+	place-items: center;
+	cursor: pointer;
+	transition: background 0.2s, border-color 0.2s;
+	&:active {
+		transform: translateY(-50%) scale(0.92);
+	}
+}
+
+.on {
+	background: var(--brand);
+	border-color: var(--brand);
+}
+
+.busy {
+	opacity: 0.6;
+	cursor: progress;
+}
+
+.toast {
+	position: fixed;
+	top: calc(5.5rem + env(safe-area-inset-top));
+	inset-inline: 1rem;
+	z-index: 50;
+	padding: 0.8rem 1rem;
+	border-radius: var(--radius-sm, 12px);
+	background: #2b2926;
+	color: #fff;
+	font-size: 0.92rem;
+	line-height: 1.45;
+	text-align: center;
+	box-shadow: 0 10px 30px rgb(0 0 0 / 25%);
+	animation: drop 0.2s ease-out;
+}
+
+@keyframes drop {
+	from {
+		opacity: 0;
+		transform: translateY(-6px);
+	}
+}
