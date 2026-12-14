@@ -1,232 +1,188 @@
-import React, { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import imgNotFound from "../../static/logos/Image_not_found.png";
-import plusIcon from "../../static/logos/plus-svgrepo-com.svg";
+import AddRounded from "@mui/icons-material/AddRounded";
+import DeleteOutlineRounded from "@mui/icons-material/DeleteOutlineRounded";
+import CheckRounded from "@mui/icons-material/CheckRounded";
+import CategoryPicker from "../categoryPicker/CategoryPicker";
+import IngredientRow from "../measure/IngredientRow";
+import { toAmount } from "../../utils/measure";
 import classes from "./addrecipe.module.scss";
 
-function AddRecipe({ recipes, isPopupVisible }) {
-	const [recipeToAdd, setRecipeToAdd] = useState({
-		id: "",
-		recipeName: "",
-		img: "",
-		description: "",
-		author: "",
-		ingredients: [{}],
-		method: [],
-		categories: "",
-	});
-	const INITIAL_INPUT_COUNT = 2; // Initial count of inputs
-	const [inputSets, setInputSets] = useState(
-		Array.from({ length: INITIAL_INPUT_COUNT }, () => ({
-			amount: "",
-			ing: "",
-		})),
-	);
-	// const [submitForm, setSubmitForm] = useState(false);
-	const [methodInputs, setMethodInputs] = useState(
-		Array.from({ length: INITIAL_INPUT_COUNT }, () => ""),
-	);
-	const navigate = useNavigate();
+const API_URL = "https://cook-server-e5on.onrender.com/recipes";
+const emptyIngredient = () => ({ amount: "", unit: "", ing: "" });
 
-	const addInputSet = () => {
-		setInputSets([...inputSets, { amount: Number, ing: "" }]);
-	};
-	const addMethodStep = () => {
-		setMethodInputs([...methodInputs, ""]);
-	};
+const autoGrow = (e) => {
+	e.target.style.height = "auto";
+	e.target.style.height = `${e.target.scrollHeight}px`;
+};
+
+function AddRecipe({ recipes }) {
+	const navigate = useNavigate();
+	const [recipeName, setRecipeName] = useState("");
+	const [description, setDescription] = useState("");
+	const [category, setCategory] = useState("");
+	const [ingredients, setIngredients] = useState([emptyIngredient(), emptyIngredient()]);
+	const [method, setMethod] = useState(["", ""]);
+	const [saving, setSaving] = useState(false);
+	const [error, setError] = useState("");
+
+	const updateIngredient = (index, next) =>
+		setIngredients((list) => list.map((item, i) => (i === index ? next : item)));
+	const removeIngredient = (index) =>
+		setIngredients((list) => list.filter((_, i) => i !== index));
+	const updateStep = (index, text) =>
+		setMethod((list) => list.map((s, i) => (i === index ? text : s)));
+	const removeStep = (index) => setMethod((list) => list.filter((_, i) => i !== index));
 
 	const addRecipeToDB = async (e) => {
 		e.preventDefault();
-		// setSubmitForm(true);
-		const updatedRecipeToAdd = {
-			...recipeToAdd,
-			ingredients: inputSets.map((inputSet) => ({
-				amount: parseInt(inputSet.amount),
-				ing: inputSet.ing,
-			})),
-			method: methodInputs,
-			id: parseInt(recipes.length + 1),
-		};
+		if (!recipeName.trim()) return;
+		setSaving(true);
+		setError("");
 
-		// Now use the updatedRecipeToAdd object in the POST request
-		const requestMethods = {
-			method: "POST",
-			headers: {
-				"Content-Type": "application/json",
-			},
-			body: JSON.stringify(updatedRecipeToAdd),
+		const payload = {
+			id: recipes.length + 1,
+			recipeName: recipeName.trim(),
+			img: "",
+			description: description.trim(),
+			author: "",
+			category,
+			ingredients: ingredients
+				.filter((i) => i.ing.trim())
+				.map((i) => ({ amount: toAmount(i.amount) || 0, unit: i.unit, ing: i.ing.trim() })),
+			method: method.map((s) => s.trim()).filter(Boolean),
 		};
 
 		try {
-			console.log(updatedRecipeToAdd);
-			const response = await fetch(
-				"https://cook-server-e5on.onrender.com/recipes",
-				requestMethods,
-			);
+			const res = await fetch(API_URL, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify(payload),
+			});
+			if (!res.ok) throw new Error(`השמירה נכשלה (${res.status})`);
 			navigate("/");
 		} catch (err) {
-			console.log(err.response.data.result);
-			alert(err.response.data.result);
+			console.error(err);
+			setError(err.message || "השמירה נכשלה, נסו שוב");
+		} finally {
+			setSaving(false);
 		}
 	};
 
-	const editRecipe = async (e) => {
-		e.preventDefault();
-		// setSubmitForm(true);
-		const updatedRecipeToAdd = {
-			...recipeToAdd,
-			ingredients: inputSets.map((inputSet) => ({
-				amount: parseInt(inputSet.amount),
-				ing: inputSet.ing,
-			})),
-			method: methodInputs,
-			id: parseInt(recipes.length + 1),
-		};
-
-		// Now use the updatedRecipeToAdd object in the POST request
-		const requestMethods = {
-			method: "POST",
-			headers: {
-				"Content-Type": "application/json",
-			},
-			body: JSON.stringify(updatedRecipeToAdd),
-		};
-
-		try {
-			console.log(updatedRecipeToAdd);
-			const response = await fetch(
-				"http://localhost:3000/recipes",
-				requestMethods,
-			);
-			navigate("/");
-		} catch (err) {
-			console.log(err.response.data.result);
-			alert(err.response.data.result);
-		}
-	};
-	const handleAddName = (e) => {
-		setRecipeToAdd({ ...recipeToAdd, recipeName: e.target.value });
-	};
-
-	const handleAddDescription = (e, index) => {
-		setRecipeToAdd({ ...recipeToAdd, description: e.target.value });
-	};
-	const handleAddCategory = (e, index) => {
-		setRecipeToAdd({ ...recipeToAdd, category: e.target.value });
-	};
 	return (
-		<form
-			className={classes.main}
-			onSubmit={addRecipeToDB}>
-			<div className={classes.nameAndSelect}>
-				<input
-					type="text"
-					id="name"
-					name="name"
-					onChange={handleAddName}
-					value={recipeToAdd.recipeName != "" ? recipeToAdd.recipeName : ""}
-					placeholder={":שם המנה"}
-				/>
+		<form className={classes.page} onSubmit={addRecipeToDB}>
+			<header className={classes.pageHeader}>
+				<h1>מתכון חדש</h1>
+				<p>מלאו את הפרטים, ואנחנו נדאג לשאר</p>
+			</header>
 
-				<select
-					onChange={handleAddCategory}
-					className={classes.selectInput}
-					name="categories"
-					id="categories">
-					<option value="pizza">פיצה</option>
-					<option value="pasta">פסטה</option>
-					<option value="bread">בצק</option>
-					<option value="deserts">קינוח</option>
-					<option value="meat">בשר</option>
-					<option value="soup">מרק</option>
-				</select>
-			</div>
-			<div className={classes.title}>
-				<input
-					className={classes.descriptionInput}
-					type="text"
-					id="description"
-					name="description"
-					onChange={handleAddDescription}
-					value={recipeToAdd.description != "" ? recipeToAdd.description : ""}
-					placeholder={":תיאור"}
-				/>
-			</div>
-			<div className={classes.title}>
-				{inputSets.map((inputSet, index) => (
-					<span className={classes.ingInputs}>
-						<input
-							className={classes.amountInput}
-							type="number"
-							id={`amount-${index}`}
-							name={`amount-${index}`}
-							placeholder={"כמות"}
-							value={inputSets.amount}
-							onChange={(e) => {
-								const updatedInputSets = [...inputSets];
-								updatedInputSets[index].amount = e.target.value;
-								setInputSets(updatedInputSets);
-							}}
+			<section className={classes.card}>
+				<h2 className={classes.cardTitle}>
+					<span>1</span>פרטי המנה
+				</h2>
+				<label className={classes.field}>
+					<span>שם המנה</span>
+					<input
+						type="text"
+						id="name"
+						name="name"
+						value={recipeName}
+						onChange={(e) => setRecipeName(e.target.value)}
+						placeholder="למשל: פסטה ברוטב עגבניות"
+						required
+					/>
+				</label>
+				<label className={classes.field}>
+					<span>תיאור קצר</span>
+					<textarea
+						rows="2"
+						id="description"
+						name="description"
+						value={description}
+						onInput={autoGrow}
+						onChange={(e) => setDescription(e.target.value)}
+						placeholder="מה מיוחד במנה הזאת?"
+					/>
+				</label>
+				<div className={classes.field}>
+					<span>קטגוריה</span>
+					<CategoryPicker value={category} onChange={setCategory} />
+				</div>
+			</section>
+
+			<section className={classes.card}>
+				<h2 className={classes.cardTitle}>
+					<span>2</span>מצרכים
+				</h2>
+				<p className={classes.hint}>
+					בחרו כוס, כף או כפית כדי להוסיף כמויות כמו ½ או ¾
+				</p>
+				<div className={classes.list}>
+					{ingredients.map((item, index) => (
+						<IngredientRow
+							key={index}
+							index={index}
+							value={item}
+							onChange={(next) => updateIngredient(index, next)}
+							onRemove={() => removeIngredient(index)}
+							canRemove={ingredients.length > 1}
 						/>
-						<input
-							type="text"
-							id={`ing-${index}`}
-							name={`ing-${index}`}
-							placeholder={"מרכיב"}
-							value={inputSet.ing}
-							onChange={(e) => {
-								const updatedInputSets = [...inputSets];
-								updatedInputSets[index].ing = e.target.value;
-								setInputSets(updatedInputSets);
-							}}
-						/>
-					</span>
-				))}
-				<img
-					src={plusIcon}
-					className={classes.btn}
-					onClick={addInputSet}></img>
-			</div>
+					))}
+				</div>
+				<button
+					type="button"
+					className={classes.addBtn}
+					onClick={() => setIngredients((list) => [...list, emptyIngredient()])}>
+					<AddRounded fontSize="small" />
+					הוסף מצרך
+				</button>
+			</section>
 
-			<div className={`${classes.title} ${classes.methodBox}`}>
-				<label htmlFor="name">הוראות הכונה:</label>
-				{methodInputs.map((input, index) => (
-					<div key={index}>
-						<textarea
-							rows="1"
-							cols="50"
-							// value={
-							//  methodInputs
-							//   }
-							onChange={(e) => {
-								const updatedInputs = [...methodInputs];
-								updatedInputs[index] = e.target.value;
-								setMethodInputs(updatedInputs);
-							}}
-							placeholder={"שלבי הכנה"}
-						/>
-					</div>
-				))}
-				<img
-					src={plusIcon}
-					className={classes.btn}
-					onClick={addMethodStep}></img>
-			</div>
+			<section className={classes.card}>
+				<h2 className={classes.cardTitle}>
+					<span>3</span>אופן ההכנה
+				</h2>
+				<ol className={classes.steps}>
+					{method.map((step, index) => (
+						<li key={index} className={classes.step}>
+							<span className={classes.stepNum}>{index + 1}</span>
+							<textarea
+								rows="1"
+								value={step}
+								onInput={autoGrow}
+								onChange={(e) => updateStep(index, e.target.value)}
+								placeholder={index === 0 ? "למשל: מחממים תנור ל-180°" : "השלב הבא…"}
+							/>
+							{method.length > 1 && (
+								<button
+									type="button"
+									className={classes.iconBtn}
+									onClick={() => removeStep(index)}
+									aria-label="מחק שלב">
+									<DeleteOutlineRounded fontSize="small" />
+								</button>
+							)}
+						</li>
+					))}
+				</ol>
+				<button
+					type="button"
+					className={classes.addBtn}
+					onClick={() => setMethod((list) => [...list, ""])}>
+					<AddRounded fontSize="small" />
+					הוסף שלב
+				</button>
+			</section>
 
-			{/* <div className={classes.addImg}>
-				<label for="imageUpload">Upload Image:</label>
-				<input
-					type="file"
-					id="imageUpload"
-					name="image"
-					accept=".jpg, .jpeg, .png, .gif"
-					onChange={handleImageUpload}
-				/>
-			</div> */}
+			{error && <p className={classes.error}>{error}</p>}
 
-			<div className={classes.addBtn}>
-				<button className={`${classes.btn} ${classes.submitBTN}`}>
-					Add Recipe
+			<div className={classes.submitBar}>
+				<button
+					type="submit"
+					className={classes.submitBtn}
+					disabled={saving || !recipeName.trim()}>
+					<CheckRounded fontSize="small" />
+					{saving ? "שומר…" : "שמור מתכון"}
 				</button>
 			</div>
 		</form>

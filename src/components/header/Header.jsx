@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 // import logo from '../../../public/tdn-logo.png';
-import logo from '../../assets/tdn-logo.png';
+import logo from '../../assets/tdng-logo.png';
 import classes from './header.module.scss';
 import OpenMenuBtn from '../menu/OpenMenuBtn';
 import Menu from '../menu/Menu';

@@ -1,35 +1,44 @@
-import classes from './navigation.module.scss'
-import searchLogo from '../../static/logos/search-svgrepo-com.svg'
-import homeLogo from '../../static/logos/home-1-svgrepo-com.svg'
-import addLogo from '../../static/logos/add-svgrepo-com.svg'
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import SearchRounded from "@mui/icons-material/SearchRounded";
+import HomeRounded from "@mui/icons-material/HomeRounded";
+import AddRounded from "@mui/icons-material/AddRounded";
+import classes from "./navigation.module.scss";
 
-const Navigation =({displaySearchInput,setDisplaySearchInput,setFilterdRecipes}) =>{
-    const openSearchBox= ()=>{
-        if(displaySearchInput===true){
-            setDisplaySearchInput(false)
-            setFilterdRecipes('')
+const Navigation = ({ displaySearchInput, setDisplaySearchInput, setFilterdRecipes }) => {
+	const { pathname } = useLocation();
+	const navigate = useNavigate();
 
+	const openSearchBox = () => {
+		if (displaySearchInput) {
+			setDisplaySearchInput(false);
+			setFilterdRecipes([]);
+		} else {
+			if (pathname !== "/") navigate("/");
+			setDisplaySearchInput(true);
+		}
+	};
 
-        }
-        else{
-            setDisplaySearchInput(true)
-        }
-    }
-    return (
-        <div className={classes.mainContainer}>
+	return (
+		<nav className={classes.mainContainer}>
+			<Link
+				to="/"
+				className={`${classes.item} ${pathname === "/" && !displaySearchInput ? classes.active : ""}`}>
+				<HomeRounded />
+				<span>בית</span>
+			</Link>
 
-            <img src={searchLogo} alt="" onClick={openSearchBox}/>
-            <Link to="/">
+			<Link to="/add" className={classes.fab} aria-label="הוסף מתכון">
+				<AddRounded fontSize="large" />
+			</Link>
 
-            <img src={homeLogo} alt="" />
-            </Link>
-            <Link to="/add">
-            <img src={addLogo} alt="" />
-            </Link>
-
-            
-        </div>
-    )
-}
-export default Navigation
+			<button
+				type="button"
+				onClick={openSearchBox}
+				className={`${classes.item} ${displaySearchInput ? classes.active : ""}`}>
+				<SearchRounded />
+				<span>חיפוש</span>
+			</button>
+		</nav>
+	);
+};
+export default Navigation;

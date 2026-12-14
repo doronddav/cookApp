@@ -5,7 +5,7 @@
     "start_url": "/",
     "icons": [
       {
-        "src": "./src/assets/tdn-logo.png",
+        "src": "./src/assets/tdng-logo.png",
         "sizes": "192x192",
         "type": "image/png"
       }

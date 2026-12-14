@@ -1,27 +1,36 @@
 .categoriesContainer {
-  margin-top: 1rem;
-  display: flex;
-  height: 140px; 
-  overflow: auto;
+	margin: 1.25rem 0 1rem;
+	overflow-x: auto;
 }
 
 .scrollableContent {
-  display: flex;
+	display: flex;
+	gap: 0.9rem;
+	padding: 0.25rem 1rem;
+	width: max-content;
+}
 
-}
-::-webkit-scrollbar {
-    display: none;
-    margin: 0.5rem;
-}
 .categoryBox {
-    margin: 0 1rem;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center; 
-     img {
-   width: 5rem;
-    height: 4rem;
-    border-radius: 50%;
-  }
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.4rem;
+	cursor: pointer;
+	img {
+		width: 4.2rem;
+		height: 4.2rem;
+		border-radius: 50%;
+		object-fit: cover;
+		border: 3px solid var(--surface);
+		box-shadow: 0 4px 12px rgb(31 29 26 / 14%);
+		transition: transform 0.15s;
+	}
+	&:active img {
+		transform: scale(0.94);
+	}
+	h2 {
+		margin: 0;
+		font-size: 0.85rem;
+		font-weight: 600;
+	}
 }

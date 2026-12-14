@@ -1,15 +1,20 @@
-.search{
-    display: flex;
-    justify-content: center;
-    place-items: center;
-    align-items: center;
+.search {
+	position: relative;
+	margin: 0 1rem;
+	svg {
+		position: absolute;
+		inset-inline-start: 0.85rem;
+		top: 50%;
+		transform: translateY(-50%);
+		color: var(--muted);
+		pointer-events: none;
+	}
 }
-.searchInput{
-    width: 15rem;
-    height: 2rem;
-    border-radius: 1rem;
+.searchInput {
+	height: 3rem;
+	border-radius: 999px;
+	padding-inline-start: 2.75rem;
+	background: var(--surface);
+	box-shadow: var(--shadow);
+	border-color: transparent;
 }
-::placeholder {
-   text-align: center; 
-}
-

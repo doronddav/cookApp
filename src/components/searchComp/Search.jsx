@@ -1,14 +1,17 @@
-import { useEffect, useState } from "react";
+import SearchRounded from "@mui/icons-material/SearchRounded";
 import classes from "./search.module.scss";
-const Search = ({ recipes, filterdRecipes, setFilterdRecipes, searchFunc }) => {
+
+const Search = ({ searchFunc }) => {
 	return (
 		<div className={classes.search}>
+			<SearchRounded />
 			<input
 				type="search"
 				className={classes.searchInput}
 				name="searchInput"
 				onChange={searchFunc}
-				placeholder="Search for Recipe "
+				placeholder="חיפוש מתכון…"
+				autoFocus
 			/>
 		</div>
 	);
