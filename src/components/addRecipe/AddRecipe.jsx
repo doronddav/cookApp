@@ -6,9 +6,10 @@ import CheckRounded from "@mui/icons-material/CheckRounded";
 import CategoryPicker from "../categoryPicker/CategoryPicker";
 import IngredientRow from "../measure/IngredientRow";
 import { toAmount } from "../../utils/measure";
+import ImportRecipe from "./ImportRecipe";
 import classes from "./addrecipe.module.scss";
 
-const API_URL = "https://cook-server-e5on.onrender.com/recipes";
+const API_URL = import.meta.env.VITE_API_URL || "https://cook-server-e5on.onrender.com/recipes";
 const emptyIngredient = () => ({ amount: "", unit: "", ing: "" });
 
 const autoGrow = (e) => {
@@ -23,6 +24,7 @@ function AddRecipe({ recipes }) {
 	const [category, setCategory] = useState("");
 	const [ingredients, setIngredients] = useState([emptyIngredient(), emptyIngredient()]);
 	const [method, setMethod] = useState(["", ""]);
+	const [img, setImg] = useState("");
 	const [saving, setSaving] = useState(false);
 	const [error, setError] = useState("");
 
@@ -34,6 +36,23 @@ function AddRecipe({ recipes }) {
 		setMethod((list) => list.map((s, i) => (i === index ? text : s)));
 	const removeStep = (index) => setMethod((list) => list.filter((_, i) => i !== index));
 
+	const applyImport = (r) => {
+		setRecipeName(r.recipeName || "");
+		setDescription(r.description || "");
+		setCategory(r.category || "");
+		setImg(r.img || "");
+		setIngredients(
+			r.ingredients?.length
+				? r.ingredients.map((i) => ({ amount: i.amount > 0 ? i.amount : "", unit: i.unit || "", ing: i.ing }))
+				: [emptyIngredient()]
+		);
+		setMethod(r.method?.length ? r.method : [""]);
+		// let the auto-growing textareas size themselves to the imported text
+		requestAnimationFrame(() =>
+			document.querySelectorAll("form textarea").forEach((t) => autoGrow({ target: t }))
+		);
+	};
+
 	const addRecipeToDB = async (e) => {
 		e.preventDefault();
 		if (!recipeName.trim()) return;
@@ -43,7 +62,7 @@ function AddRecipe({ recipes }) {
 		const payload = {
 			id: recipes.length + 1,
 			recipeName: recipeName.trim(),
-			img: "",
+			img,
 			description: description.trim(),
 			author: "",
 			category,
@@ -75,6 +94,8 @@ function AddRecipe({ recipes }) {
 				<h1>מתכון חדש</h1>
 				<p>מלאו את הפרטים, ואנחנו נדאג לשאר</p>
 			</header>
+
+			<ImportRecipe apiUrl={API_URL} onImported={applyImport} />
 
 			<section className={classes.card}>
 				<h2 className={classes.cardTitle}>
