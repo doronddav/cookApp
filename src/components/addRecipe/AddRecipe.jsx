@@ -7,6 +7,7 @@ import CategoryPicker from "../categoryPicker/CategoryPicker";
 import IngredientRow from "../measure/IngredientRow";
 import { toAmount } from "../../utils/measure";
 import ImportRecipe from "./ImportRecipe";
+import ShareToggle from "../shareToggle/ShareToggle";
 import classes from "./addrecipe.module.scss";
 
 const API_URL = import.meta.env.VITE_API_URL || "https://cook-server-e5on.onrender.com/recipes";
@@ -25,6 +26,7 @@ function AddRecipe({ recipes }) {
 	const [ingredients, setIngredients] = useState([emptyIngredient(), emptyIngredient()]);
 	const [method, setMethod] = useState(["", ""]);
 	const [img, setImg] = useState("");
+	const [isGlobalRecipy, setIsGlobalRecipy] = useState(false);
 	const [saving, setSaving] = useState(false);
 	const [error, setError] = useState("");
 
@@ -63,6 +65,7 @@ function AddRecipe({ recipes }) {
 			id: recipes.length + 1,
 			recipeName: recipeName.trim(),
 			img,
+			isGlobalRecipy,
 			description: description.trim(),
 			author: "",
 			category,
@@ -194,6 +197,8 @@ function AddRecipe({ recipes }) {
 					הוסף שלב
 				</button>
 			</section>
+
+			<ShareToggle checked={isGlobalRecipy} onChange={setIsGlobalRecipy} />
 
 			{error && <p className={classes.error}>{error}</p>}
 

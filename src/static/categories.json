@@ -1,6 +1,12 @@
 {
 	"categories": [
 		{
+			"id": 16,
+			"category": "baby",
+			"name": "תינוקות",
+			"image": "/categories/baby.svg"
+		},
+		{
 			"id": 1,
 			"category": "pizza",
 			"name": "פיצה",

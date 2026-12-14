@@ -7,6 +7,7 @@ import ShareBtn from "../shareBtn/ShareBtn";
 import PopUp from "../popUp/PopUp";
 import IngredientRow from "../measure/IngredientRow";
 import CategoryPicker from "../categoryPicker/CategoryPicker";
+import ShareToggle from "../shareToggle/ShareToggle";
 import Categories from "../../static/categories.json";
 import imgNotFound from "../../static/logos/Image_not_found.png";
 import { formatIngredient, toAmount } from "../../utils/measure";
@@ -49,6 +50,7 @@ const ChosenRecipe = ({ recipes, openPopup, closePopup, isPopupVisible }) => {
 			...recipe,
 			ingredients: (recipe.ingredients || []).map((ing) => ({ unit: "", ...ing })),
 			method: [...(recipe.method || [])],
+			isGlobalRecipy: recipe.isGlobalRecipy === true,
 		});
 		setIsEditing(true);
 	};
@@ -176,6 +178,11 @@ const ChosenRecipe = ({ recipes, openPopup, closePopup, isPopupVisible }) => {
 						/>
 					))}
 				</section>
+
+				<ShareToggle
+					checked={draft.isGlobalRecipy}
+					onChange={(isGlobalRecipy) => setDraft({ ...draft, isGlobalRecipy })}
+				/>
 
 				<div className={classes.submitBar}>
 					<button className={classes.submitBtn} disabled={saving}>
