@@ -19,23 +19,25 @@ const Navigation = ({ displaySearchInput, setDisplaySearchInput, setFilterdRecip
 	};
 
 	return (
-		<nav className={classes.mainContainer}>
+		<nav className={classes.mainContainer} aria-label="ניווט ראשי">
 			<Link
 				to="/"
+				aria-current={pathname === "/" && !displaySearchInput ? "page" : undefined}
 				className={`${classes.item} ${pathname === "/" && !displaySearchInput ? classes.active : ""}`}>
-				<HomeRounded />
+				<HomeRounded aria-hidden="true" />
 				<span>בית</span>
 			</Link>
 
 			<Link to="/add" className={classes.fab} aria-label="הוסף מתכון">
-				<AddRounded fontSize="large" />
+				<AddRounded fontSize="large" aria-hidden="true" />
 			</Link>
 
 			<button
 				type="button"
 				onClick={openSearchBox}
+				aria-pressed={!!displaySearchInput}
 				className={`${classes.item} ${displaySearchInput ? classes.active : ""}`}>
-				<SearchRounded />
+				<SearchRounded aria-hidden="true" />
 				<span>חיפוש</span>
 			</button>
 		</nav>
