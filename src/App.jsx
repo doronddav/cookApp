@@ -9,6 +9,7 @@ import ChosenRecipe from "./components/chosenRecipe/ChosenRecipe";
 import mockrecipes from "./static/recipes.json";
 import Navigation from "./components/footerNavigation/Navigation";
 import AddRecipe from "./components/addRecipe/AddRecipe";
+import Profile from "./components/profile/Profile";
 import phoneImg from "./assets/phone.jpg";
 import { height } from "@mui/system";
 
@@ -110,6 +111,7 @@ function App() {
 								/>
 							}
 						/>
+						<Route path="/profile" element={<Profile />} />
 					</Routes>
 					<Navigation
 						displaySearchInput={displaySearchInput}
