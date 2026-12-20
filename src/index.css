@@ -12,6 +12,12 @@
 	--radius: 18px;
 	--radius-sm: 12px;
 	--shadow: 0 6px 24px rgb(31 29 26 / 8%);
+	/* Gap under the floating bottom nav. env() follows the device: about 34px on
+	   iPhones with a home indicator, the gesture-bar height on edge-to-edge Android,
+	   0 when the system draws its own button bar. The bar may overlap the inset
+	   slightly (it is mostly empty space under the home indicator), but never
+	   sits closer than 0.75rem to the screen edge. */
+	--nav-bottom: max(0.75rem, calc(env(safe-area-inset-bottom, 0px) - 0.5rem));
 	color-scheme: light;
 }
 
