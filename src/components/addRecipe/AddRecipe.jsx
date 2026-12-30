@@ -1,5 +1,5 @@
-import { useLayoutEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import AddRounded from "@mui/icons-material/AddRounded";
 import DeleteOutlineRounded from "@mui/icons-material/DeleteOutlineRounded";
 import CheckRounded from "@mui/icons-material/CheckRounded";
@@ -20,7 +20,6 @@ const autoGrow = (e) => {
 
 function AddRecipe({ recipes }) {
 	const navigate = useNavigate();
-	const { key: visitKey } = useLocation();
 	const [recipeName, setRecipeName] = useState("");
 	const [description, setDescription] = useState("");
 	const [category, setCategory] = useState("");
@@ -30,12 +29,6 @@ function AddRecipe({ recipes }) {
 	const [isGlobalRecipy, setIsGlobalRecipy] = useState(false);
 	const [saving, setSaving] = useState(false);
 	const [error, setError] = useState("");
-
-	// Always open at the top. The router keeps the previous page's scroll position, and
-	// tapping "add recipe" while already here only changes the location key.
-	useLayoutEffect(() => {
-		window.scrollTo(0, 0);
-	}, [visitKey]);
 
 	const updateIngredient = (index, next) =>
 		setIngredients((list) => list.map((item, i) => (i === index ? next : item)));
