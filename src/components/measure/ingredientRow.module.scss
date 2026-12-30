@@ -214,3 +214,28 @@
 		box-shadow: 0 1px 4px rgb(0 0 0 / 12%);
 	}
 }
+
+.optional {
+	align-self: flex-start;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-height: 2rem;
+	color: var(--muted);
+	font-size: 0.88rem;
+	font-weight: 600;
+	cursor: pointer;
+	input {
+		width: 1.2rem;
+		height: 1.2rem;
+		min-height: 0;
+		margin: 0;
+		flex: none;
+		accent-color: var(--brand);
+		cursor: pointer;
+	}
+}
+
+.optionalOn {
+	color: var(--brand-strong);
+}
