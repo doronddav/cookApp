@@ -5,6 +5,8 @@ import LinkRounded from "@mui/icons-material/LinkRounded";
 import CloseRounded from "@mui/icons-material/CloseRounded";
 import classes from "./importRecipe.module.scss";
 
+const MAX_PHOTOS = 2; // the server accepts up to two photos of one recipe
+
 // Shrink the photo before upload: faster, and well within the free-tier limits.
 const compressImage = (file, maxSide = 1600, quality = 0.85) =>
 	new Promise((resolve, reject) => {
@@ -30,6 +32,7 @@ function ImportRecipe({ apiUrl, onImported }) {
 	const fileRef = useRef(null);
 	const [open, setOpen] = useState(false);
 	const [link, setLink] = useState("");
+	const [photos, setPhotos] = useState([]); // compressed data URLs, waiting to be sent
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState("");
 
@@ -47,6 +50,7 @@ function ImportRecipe({ apiUrl, onImported }) {
 			onImported(json.data.recipe);
 			setOpen(false);
 			setLink("");
+			setPhotos([]);
 		} catch (err) {
 			console.error(err);
 			setError(err.message || "הייבוא נכשל, נסו שוב");
@@ -56,12 +60,14 @@ function ImportRecipe({ apiUrl, onImported }) {
 	};
 
 	const onFile = async (e) => {
-		const file = e.target.files?.[0];
+		const files = [...(e.target.files || [])];
 		e.target.value = "";
-		if (!file) return;
+		if (!files.length) return;
+		const room = MAX_PHOTOS - photos.length;
+		setError(files.length > room ? `אפשר לצרף עד ${MAX_PHOTOS} תמונות` : "");
 		try {
-			const dataUrl = await compressImage(file);
-			await send({ image: dataUrl, mimeType: "image/jpeg" });
+			const added = await Promise.all(files.slice(0, room).map((file) => compressImage(file)));
+			setPhotos((prev) => [...prev, ...added].slice(0, MAX_PHOTOS));
 		} catch (err) {
 			setError(err.message);
 		}
@@ -105,17 +111,43 @@ function ImportRecipe({ apiUrl, onImported }) {
 				</div>
 			) : (
 				<>
-					<button
-						type="button"
-						className={classes.option}
-						onClick={() => fileRef.current?.click()}>
-						<PhotoCameraRounded />
-						צלמו או בחרו תמונה של מתכון
-					</button>
+					{photos.length > 0 && (
+						<div className={classes.photos}>
+							{photos.map((src, i) => (
+								<div key={i} className={classes.photo}>
+									<img src={src} alt={`תמונה ${i + 1} של המתכון`} />
+									<button
+										type="button"
+										onClick={() => setPhotos(photos.filter((_, j) => j !== i))}
+										aria-label={`הסרת תמונה ${i + 1}`}>
+										<CloseRounded fontSize="small" />
+									</button>
+								</div>
+							))}
+						</div>
+					)}
+					{photos.length < MAX_PHOTOS && (
+						<button
+							type="button"
+							className={classes.option}
+							onClick={() => fileRef.current?.click()}>
+							<PhotoCameraRounded />
+							{photos.length ? "הוספת תמונה שנייה" : "צלמו או בחרו עד 2 תמונות של מתכון"}
+						</button>
+					)}
+					{photos.length > 0 && (
+						<button
+							type="button"
+							className={classes.importPhotos}
+							onClick={() => send({ images: photos })}>
+							{photos.length > 1 ? "ייבוא מ-2 התמונות" : "ייבוא מהתמונה"}
+						</button>
+					)}
 					<input
 						ref={fileRef}
 						type="file"
 						accept="image/*"
+						multiple
 						hidden
 						onChange={onFile}
 					/>
