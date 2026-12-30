@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLayoutEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import AddRounded from "@mui/icons-material/AddRounded";
 import DeleteOutlineRounded from "@mui/icons-material/DeleteOutlineRounded";
 import CheckRounded from "@mui/icons-material/CheckRounded";
@@ -11,7 +11,7 @@ import ShareToggle from "../shareToggle/ShareToggle";
 import classes from "./addrecipe.module.scss";
 
 const API_URL = import.meta.env.VITE_API_URL || "https://cook-server-e5on.onrender.com/recipes";
-const emptyIngredient = () => ({ amount: "", unit: "", ing: "" });
+const emptyIngredient = () => ({ amount: "", unit: "", ing: "", optional: false });
 
 const autoGrow = (e) => {
 	e.target.style.height = "auto";
@@ -20,6 +20,7 @@ const autoGrow = (e) => {
 
 function AddRecipe({ recipes }) {
 	const navigate = useNavigate();
+	const { key: visitKey } = useLocation();
 	const [recipeName, setRecipeName] = useState("");
 	const [description, setDescription] = useState("");
 	const [category, setCategory] = useState("");
@@ -29,6 +30,12 @@ function AddRecipe({ recipes }) {
 	const [isGlobalRecipy, setIsGlobalRecipy] = useState(false);
 	const [saving, setSaving] = useState(false);
 	const [error, setError] = useState("");
+
+	// Always open at the top. The router keeps the previous page's scroll position, and
+	// tapping "add recipe" while already here only changes the location key.
+	useLayoutEffect(() => {
+		window.scrollTo(0, 0);
+	}, [visitKey]);
 
 	const updateIngredient = (index, next) =>
 		setIngredients((list) => list.map((item, i) => (i === index ? next : item)));
@@ -45,7 +52,12 @@ function AddRecipe({ recipes }) {
 		setImg(r.img || "");
 		setIngredients(
 			r.ingredients?.length
-				? r.ingredients.map((i) => ({ amount: i.amount > 0 ? i.amount : "", unit: i.unit || "", ing: i.ing }))
+				? r.ingredients.map((i) => ({
+					amount: i.amount > 0 ? i.amount : "",
+					unit: i.unit || "",
+					ing: i.ing,
+					optional: i.optional === true,
+				}))
 				: [emptyIngredient()]
 		);
 		setMethod(r.method?.length ? r.method : [""]);
@@ -71,7 +83,12 @@ function AddRecipe({ recipes }) {
 			category,
 			ingredients: ingredients
 				.filter((i) => i.ing.trim())
-				.map((i) => ({ amount: toAmount(i.amount) || 0, unit: i.unit, ing: i.ing.trim() })),
+				.map((i) => ({
+					amount: toAmount(i.amount) || 0,
+					unit: i.unit,
+					ing: i.ing.trim(),
+					optional: i.optional === true,
+				})),
 			method: method.map((s) => s.trim()).filter(Boolean),
 		};
 

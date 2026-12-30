@@ -14,7 +14,7 @@ import {
 import classes from "./ingredientRow.module.scss";
 
 const IngredientRow = ({ index, value, onChange, onRemove, canRemove = true }) => {
-	const { amount = "", unit = "", ing = "" } = value;
+	const { amount = "", unit = "", ing = "", optional = false } = value;
 	const { whole, fraction } = splitAmount(amount);
 	const plain = isPlainUnit(unit);
 	const unitDef = UNITS.find((u) => u.id === unit) || UNITS[0];
@@ -145,6 +145,16 @@ const IngredientRow = ({ index, value, onChange, onRemove, canRemove = true }) =
 					</div>
 				</div>
 			)}
+
+			<label className={`${classes.optional} ${optional ? classes.optionalOn : ""}`}>
+				<input
+					type="checkbox"
+					name={`optional-${index}`}
+					checked={optional}
+					onChange={(e) => update({ optional: e.target.checked })}
+				/>
+				אופציונלי (לא חובה)
+			</label>
 		</div>
 	);
 };
