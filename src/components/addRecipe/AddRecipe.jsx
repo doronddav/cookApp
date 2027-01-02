@@ -7,7 +7,9 @@ import CategoryPicker from "../categoryPicker/CategoryPicker";
 import IngredientRow from "../measure/IngredientRow";
 import { toAmount } from "../../utils/measure";
 import ImportRecipe from "./ImportRecipe";
-import ShareToggle from "../shareToggle/ShareToggle";
+import VisibilityPicker from "../visibility/VisibilityPicker";
+import { Show, SignInButton } from "@clerk/react";
+import { useApi } from "../../utils/api";
 import classes from "./addrecipe.module.scss";
 
 const API_URL = import.meta.env.VITE_API_URL || "https://cook-server-e5on.onrender.com/recipes";
@@ -18,7 +20,8 @@ const autoGrow = (e) => {
 	e.target.style.height = `${e.target.scrollHeight}px`;
 };
 
-function AddRecipe({ recipes }) {
+function AddRecipe({ reloadRecipes }) {
+	const api = useApi();
 	const navigate = useNavigate();
 	const [recipeName, setRecipeName] = useState("");
 	const [description, setDescription] = useState("");
@@ -26,7 +29,8 @@ function AddRecipe({ recipes }) {
 	const [ingredients, setIngredients] = useState([emptyIngredient(), emptyIngredient()]);
 	const [method, setMethod] = useState(["", ""]);
 	const [img, setImg] = useState("");
-	const [isGlobalRecipy, setIsGlobalRecipy] = useState(false);
+	// New recipes: open to everyone and to all my groups (null = all of them).
+	const [visibility, setVisibility] = useState({ isGlobalRecipy: true, sharedGroups: null });
 	const [saving, setSaving] = useState(false);
 	const [error, setError] = useState("");
 
@@ -67,10 +71,10 @@ function AddRecipe({ recipes }) {
 		setError("");
 
 		const payload = {
-			id: recipes.length + 1,
 			recipeName: recipeName.trim(),
 			img,
-			isGlobalRecipy,
+			isGlobalRecipy: visibility.isGlobalRecipy,
+			...(visibility.sharedGroups ? { sharedGroups: visibility.sharedGroups } : {}),
 			description: description.trim(),
 			author: "",
 			category,
@@ -86,22 +90,35 @@ function AddRecipe({ recipes }) {
 		};
 
 		try {
-			const res = await fetch(API_URL, {
-				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify(payload),
-			});
-			if (!res.ok) throw new Error(`השמירה נכשלה (${res.status})`);
-			navigate("/");
+			const data = await api("/recipes", { method: "POST", body: payload });
+			reloadRecipes?.();
+			navigate(`/recipe/${data.recipe.id}`);
 		} catch (err) {
 			console.error(err);
-			setError(err.message || "השמירה נכשלה, נסו שוב");
+			setError(
+				err.status === 401 ? "צריך להתחבר כדי לשמור מתכון" : "השמירה נכשלה, נסו שוב",
+			);
 		} finally {
 			setSaving(false);
 		}
 	};
 
 	return (
+		<>
+		<Show when="signed-out">
+			<div className={classes.page}>
+				<header className={classes.pageHeader}>
+					<h1>מתכון חדש</h1>
+					<p>כל מתכון שייך למי שהוסיף אותו, אז צריך להתחבר קודם</p>
+				</header>
+				<SignInButton mode="modal">
+					<button type="button" className={classes.submitBtn}>
+						התחברות
+					</button>
+				</SignInButton>
+			</div>
+		</Show>
+		<Show when="signed-in">
 		<form className={classes.page} onSubmit={addRecipeToDB}>
 			<header className={classes.pageHeader}>
 				<h1>מתכון חדש</h1>
@@ -208,7 +225,7 @@ function AddRecipe({ recipes }) {
 				</button>
 			</section>
 
-			<ShareToggle checked={isGlobalRecipy} onChange={setIsGlobalRecipy} />
+			<VisibilityPicker value={visibility} onChange={setVisibility} />
 
 			{error && <p className={classes.error}>{error}</p>}
 
@@ -222,6 +239,8 @@ function AddRecipe({ recipes }) {
 				</button>
 			</div>
 		</form>
+		</Show>
+		</>
 	);
 }
 

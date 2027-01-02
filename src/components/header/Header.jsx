@@ -5,6 +5,7 @@ import classes from './header.module.scss';
 import OpenMenuBtn from '../menu/OpenMenuBtn';
 import Menu from '../menu/Menu';
 import NotificationBell from '../notifications/NotificationBell';
+import AccountButton from '../account/AccountButton';
 
 const Header = () => {
   const [openMenu,setOpenMenu ]= useState(false)
@@ -15,6 +16,7 @@ const Header = () => {
           <img src={logo} alt="Logo" /> 
         </div>
         <NotificationBell />
+        <AccountButton />
         {/* <OpenMenuBtn setOpenMenu={setOpenMenu} openMenu={openMenu}/> */}
     </div>
       {/* <Menu  setOpenMenu={setOpenMenu} openMenu={openMenu}/> */}

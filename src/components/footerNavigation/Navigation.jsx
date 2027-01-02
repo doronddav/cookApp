@@ -2,6 +2,8 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import SearchRounded from "@mui/icons-material/SearchRounded";
 import HomeRounded from "@mui/icons-material/HomeRounded";
 import AddRounded from "@mui/icons-material/AddRounded";
+import ExploreRounded from "@mui/icons-material/ExploreRounded";
+import GroupsRounded from "@mui/icons-material/GroupsRounded";
 import classes from "./navigation.module.scss";
 
 const Navigation = ({ displaySearchInput, setDisplaySearchInput, setFilterdRecipes }) => {
@@ -28,6 +30,14 @@ const Navigation = ({ displaySearchInput, setDisplaySearchInput, setFilterdRecip
 				<span>בית</span>
 			</Link>
 
+			<Link
+				to="/explore"
+				aria-current={pathname === "/explore" ? "page" : undefined}
+				className={`${classes.item} ${pathname === "/explore" ? classes.active : ""}`}>
+				<ExploreRounded aria-hidden="true" />
+				<span>אקספלורר</span>
+			</Link>
+
 			<Link to="/add" className={classes.fab} aria-label="הוסף מתכון">
 				<AddRounded fontSize="large" aria-hidden="true" />
 			</Link>
@@ -40,6 +50,14 @@ const Navigation = ({ displaySearchInput, setDisplaySearchInput, setFilterdRecip
 				<SearchRounded aria-hidden="true" />
 				<span>חיפוש</span>
 			</button>
+
+			<Link
+				to="/groups"
+				aria-current={pathname.startsWith("/groups") ? "page" : undefined}
+				className={`${classes.item} ${pathname.startsWith("/groups") ? classes.active : ""}`}>
+				<GroupsRounded aria-hidden="true" />
+				<span>קבוצות</span>
+			</Link>
 		</nav>
 	);
 };

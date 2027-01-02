@@ -1,0 +1,69 @@
+@use "../profile/profile.module.scss" as *;
+
+.groupRow {
+	display: flex;
+	align-items: center;
+	gap: 0.7rem;
+	width: 100%;
+}
+
+.chevron {
+	color: #c9c2b8;
+}
+
+.badge {
+	margin-inline-start: 0.4rem;
+	padding: 0.05rem 0.5rem;
+	border-radius: 999px;
+	background: var(--brand-soft);
+	color: var(--brand-strong);
+	font-size: 0.72rem;
+	font-weight: 700;
+}
+
+.actions {
+	display: flex;
+	align-items: center;
+	gap: 0.35rem;
+}
+
+.smallBtn {
+	font: inherit;
+	font-size: 0.75rem;
+	font-weight: 600;
+	padding: 0.3rem 0.6rem;
+	border-radius: 999px;
+	border: 1.5px solid var(--line);
+	background: var(--surface);
+	color: var(--text);
+	cursor: pointer;
+	white-space: nowrap;
+}
+
+.error {
+	margin: 0;
+	color: #b3261e;
+	font-size: 0.9rem;
+}
+
+.danger,
+.dangerOutline {
+	font: inherit;
+	font-weight: 700;
+	min-height: 2.75rem;
+	border-radius: var(--radius-sm);
+	cursor: pointer;
+	flex: 1;
+}
+
+.danger {
+	border: none;
+	background: #b3261e;
+	color: #fff;
+}
+
+.dangerOutline {
+	border: 1.5px solid #e6b8b4;
+	background: var(--surface);
+	color: #b3261e;
+}

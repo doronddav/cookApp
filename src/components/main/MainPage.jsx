@@ -5,7 +5,10 @@ import classes from "./main.module.scss";
 import Categories from "../categories/Categories";
 import categoriesData from "../../static/categories.json";
 import RecipeBox from "../recipeBox/RecipeBox.jsx";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useAuth } from "@clerk/react";
+import GroupFilter from "../groupFilter/GroupFilter";
+import { useMyGroups } from "../../utils/api";
 
 const Main = ({
 	recipes,
@@ -28,8 +31,23 @@ const Main = ({
 	//   setFilterdRecipes(filtered)
 	// }
 
+	const { isSignedIn } = useAuth();
+	const { groups } = useMyGroups();
+	const [scope, setScope] = useState("all");
+	// "all" = everything the server sent: mine, my groups', and old recipes.
+	const shown = useMemo(() => {
+		if (scope === "all") return recipes;
+		if (scope === "mine") return recipes.filter((r) => r.isMine);
+		return recipes.filter((r) => (r.sharedGroups || []).includes(scope));
+	}, [recipes, scope]);
+	const changeScope = (next) => {
+		setScope(next);
+		setFilterdRecipes([]);
+	};
+
 	return (
 		<div className={classes.mainPage}>
+			{isSignedIn && <GroupFilter groups={groups} value={scope} onChange={changeScope} />}
 			{displaySearchInput && (
 				<Search
 					recipes={recipes}
@@ -44,10 +62,10 @@ const Main = ({
 				setFilterdRecipes={setFilterdRecipes}
 				displaySearchInput={displaySearchInput}
 				setDisplaySearchInput={setDisplaySearchInput}
-				recipes={recipes}
+				recipes={shown}
 			/>
 			<RecipeBox
-				recipes={recipes}
+				recipes={shown}
 				filterdRecipes={filterdRecipes}
 			/>
 		</div>

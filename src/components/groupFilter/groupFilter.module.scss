@@ -1,0 +1,25 @@
+.row {
+	display: flex;
+	gap: 0.5rem;
+	overflow-x: auto;
+	padding: 0 1rem 0.9rem;
+}
+
+.chip {
+	flex: none;
+	font: inherit;
+	font-size: 0.9rem;
+	font-weight: 600;
+	padding: 0.4rem 0.95rem;
+	border-radius: 999px;
+	border: 1.5px solid var(--line);
+	background: var(--surface);
+	color: var(--text);
+	cursor: pointer;
+}
+
+.on {
+	background: var(--brand);
+	border-color: var(--brand);
+	color: #fff;
+}
