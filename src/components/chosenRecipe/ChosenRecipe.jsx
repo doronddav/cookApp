@@ -7,26 +7,33 @@ import ShareBtn from "../shareBtn/ShareBtn";
 import PopUp from "../popUp/PopUp";
 import IngredientRow from "../measure/IngredientRow";
 import CategoryPicker from "../categoryPicker/CategoryPicker";
-import ShareToggle from "../shareToggle/ShareToggle";
+import VisibilityPicker from "../visibility/VisibilityPicker";
+import { useAuth } from "@clerk/react";
+import { displayName, useApi } from "../../utils/api";
 import Categories from "../../static/categories.json";
 import imgNotFound from "../../static/logos/Image_not_found.png";
 import { formatIngredient, toAmount } from "../../utils/measure";
 import classes from "./chosenRecipe.module.scss";
 
-const API_URL = "https://cook-server-e5on.onrender.com/recipes";
-
-const ChosenRecipe = ({ recipes, openPopup, closePopup, isPopupVisible }) => {
+const ChosenRecipe = ({ recipes, reloadRecipes, openPopup, closePopup, isPopupVisible }) => {
 	const { recipeId } = useParams();
-	const i = +recipeId - 1;
+	const api = useApi();
+	const { isLoaded, isSignedIn } = useAuth();
+	const [notFound, setNotFound] = useState(false);
 	const [tempRecipe, setTempRecipe] = useState(null);
 	const [isEditing, setIsEditing] = useState(false);
 	const [draft, setDraft] = useState(null);
 	const [saving, setSaving] = useState(false);
-	const recipe = tempRecipe ? tempRecipe[0] : recipes[i];
+	const recipe = tempRecipe
+		? tempRecipe[0]
+		: recipes.find((r) => String(r.id) === String(recipeId));
+	// Owners edit their recipes; old recipes without an owner stay open to
+	// any signed-in user.
+	const canEdit = isSignedIn && recipe && (recipe.isMine || !recipe.owner);
 
 	useEffect(() => {
-		getRecipeById(recipeId);
-	}, [recipeId]);
+		if (isLoaded) getRecipeById(recipeId);
+	}, [recipeId, isLoaded, isSignedIn]);
 
 	useEffect(() => {
 		if (isPopupVisible) {
@@ -37,11 +44,12 @@ const ChosenRecipe = ({ recipes, openPopup, closePopup, isPopupVisible }) => {
 
 	const getRecipeById = async (id) => {
 		try {
-			const res = await fetch(`${API_URL}/getRecipeById/${id}`);
-			const resJson = await res.json();
-			setTempRecipe(resJson.data.recipe);
+			setNotFound(false);
+			const data = await api(`/recipes/getRecipeById/${id}`);
+			setTempRecipe(data.recipe);
 		} catch (err) {
 			console.error("Error:", err);
+			if (err.status === 404) setNotFound(true);
 		}
 	};
 
@@ -51,6 +59,7 @@ const ChosenRecipe = ({ recipes, openPopup, closePopup, isPopupVisible }) => {
 			ingredients: (recipe.ingredients || []).map((ing) => ({ unit: "", ...ing })),
 			method: [...(recipe.method || [])],
 			isGlobalRecipy: recipe.isGlobalRecipy === true,
+			sharedGroups: (recipe.sharedGroups || []).map(String),
 		});
 		setIsEditing(true);
 	};
@@ -58,25 +67,22 @@ const ChosenRecipe = ({ recipes, openPopup, closePopup, isPopupVisible }) => {
 	const handleUpdateRecipe = async (e) => {
 		e.preventDefault();
 		setSaving(true);
+		const { owner, isMine, _id, ...rest } = draft;
 		const body = {
-			...draft,
+			...rest,
 			ingredients: draft.ingredients.map((ing) => ({
 				...ing,
 				amount: toAmount(ing.amount) || 0,
 			})),
 		};
 		try {
-			const res = await fetch(`${API_URL}/${recipeId}`, {
-				method: "PUT",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify(body),
-			});
-			if (!res.ok) throw new Error(`העדכון נכשל (${res.status})`);
-			setTempRecipe([body]);
+			const data = await api(`/recipes/${recipeId}`, { method: "PUT", body });
+			setTempRecipe([data.recipe]);
+			reloadRecipes?.();
 			setIsEditing(false);
 		} catch (err) {
 			console.error(err);
-			alert(err.message);
+			alert(err.status === 403 ? "רק מי שהוסיף את המתכון יכול לערוך אותו" : "העדכון נכשל");
 		} finally {
 			setSaving(false);
 		}
@@ -84,6 +90,10 @@ const ChosenRecipe = ({ recipes, openPopup, closePopup, isPopupVisible }) => {
 
 	const heroImg =
 		Categories.categories.find((c) => c.category === recipe?.category)?.image || imgNotFound;
+
+	if (!recipe && notFound) {
+		return <div className={classes.loading}>המתכון לא נמצא, או שאין לך הרשאה לראות אותו</div>;
+	}
 
 	if (!recipe) {
 		return <div className={classes.loading}>טוען מתכון…</div>;
@@ -179,9 +189,9 @@ const ChosenRecipe = ({ recipes, openPopup, closePopup, isPopupVisible }) => {
 					))}
 				</section>
 
-				<ShareToggle
-					checked={draft.isGlobalRecipy}
-					onChange={(isGlobalRecipy) => setDraft({ ...draft, isGlobalRecipy })}
+				<VisibilityPicker
+					value={{ isGlobalRecipy: draft.isGlobalRecipy, sharedGroups: draft.sharedGroups }}
+					onChange={(v) => setDraft({ ...draft, ...v })}
 				/>
 
 				<div className={classes.submitBar}>
@@ -213,13 +223,15 @@ const ChosenRecipe = ({ recipes, openPopup, closePopup, isPopupVisible }) => {
 				<img src={heroImg} alt="" />
 				<div className={classes.heroActions}>
 					<ShareBtn openPopup={openPopup} className={classes.roundBtn} />
-					<button
-						type="button"
-						className={classes.roundBtn}
-						onClick={startEditing}
-						aria-label="ערוך מתכון">
-						<EditRounded fontSize="small" />
-					</button>
+					{canEdit && (
+						<button
+							type="button"
+							className={classes.roundBtn}
+							onClick={startEditing}
+							aria-label="ערוך מתכון">
+							<EditRounded fontSize="small" />
+						</button>
+					)}
 				</div>
 				{isPopupVisible && <PopUp>הקישור הועתק, אפשר לשתף</PopUp>}
 			</div>
@@ -227,6 +239,9 @@ const ChosenRecipe = ({ recipes, openPopup, closePopup, isPopupVisible }) => {
 			<div className={classes.titleCard}>
 				<h1>{recipe.recipeName}</h1>
 				{recipe.description && <p>{recipe.description}</p>}
+				{recipe.owner && typeof recipe.owner === "object" && (
+					<p className={classes.byline}>מאת {displayName(recipe.owner)}</p>
+				)}
 			</div>
 
 			<section className={classes.card}>

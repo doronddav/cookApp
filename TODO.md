@@ -28,27 +28,35 @@ setting: Clerk Dashboard → Configure → SSO connections → Google.
 - [x] Only the owner can edit an owned recipe.
 
 ## Server (cook-server)
-- [ ] 1. Recipe model: `owner` (User ref, null for old recipes), `sharedGroups`
-- [ ] 2. Group model: name, admins, members
-- [ ] 3. Optional Clerk auth on /recipes (works signed out too)
-- [ ] 4. POST /recipes: needs sign-in, sets owner, visibility defaults, id given
+- [x] 1. Recipe model: `owner` (User ref, null for old recipes), `sharedGroups`
+- [x] 2. Group model: name, admins, members
+- [x] 3. Optional Clerk auth on /recipes (works signed out too)
+- [x] 4. POST /recipes: needs sign-in, sets owner, visibility defaults, id given
       by the server (was `recipes.length + 1` in the app, which would clash
       once each user sees a different list)
-- [ ] 5. GET /recipes: mine + my groups + old recipes; each recipe says `isMine`
-- [ ] 6. GET /recipes/explore: everything open to everyone, with owner's name
-- [ ] 7. GET /recipes/getRecipeById/:id: only if I'm allowed to see it
-- [ ] 8. PUT /recipes/:id: owner only for owned recipes, visibility editable
-- [ ] 9. /groups routes: list mine, create, get, rename, delete, add/remove
+- [x] 5. GET /recipes: mine + my groups + old recipes; each recipe says `isMine`
+- [x] 6. GET /recipes/explore: everything open to everyone, with owner's name
+- [x] 7. GET /recipes/getRecipeById/:id: only if I'm allowed to see it
+- [x] 8. PUT /recipes/:id: owner only for owned recipes, visibility editable
+- [x] 9. /groups routes: list mine, create, get, rename, delete, add/remove
       member, add/remove admin, leave
 
 ## App (cookApp)
-- [ ] 10. Send the Clerk token with recipe requests; reload the list on sign in/out
-- [ ] 11. Home: group filter row (all / mine / group…)
-- [ ] 12. Visibility picker in add and edit (replaces the share toggle)
-- [ ] 13. Adding a recipe requires sign-in
-- [ ] 14. Explorer page + compass button in the bottom bar
-- [ ] 15. Groups list page and group page (members, admins, add by search)
-- [ ] 16. Link to groups from the profile page
+- [x] 10. Send the Clerk token with recipe requests; reload the list on sign in/out
+- [x] 11. Home: group filter row (all / mine / group…)
+- [x] 12. Visibility picker in add and edit (replaces the share toggle)
+- [x] 13. Adding a recipe requires sign-in
+- [x] 14. Explorer page + compass button in the bottom bar
+- [x] 15. Groups list page and group page (members, admins, add by search)
+- [x] 16. Link to groups from the profile page
+
+## Old recipes
+- [x] 18. One-time script in cook-server, `scripts/assignOwner.js`: gives every
+      recipe without an owner to one user (by email), open to everyone and
+      to all that user's groups. Run it after that user signed in and made
+      their groups:
+      `MONGO_URI="..." node scripts/assignOwner.js you@example.com --dry-run`
+      then again without `--dry-run`.
 
 ## Check
-- [ ] 17. `vite build` passes, server loads, push to both open PRs
+- [x] 17. `vite build` passes, server loads, push to both open PRs

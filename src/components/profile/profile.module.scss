@@ -137,3 +137,15 @@
 	place-items: center;
 	cursor: pointer;
 }
+
+.linkBtn {
+	display: grid;
+	place-items: center;
+	flex: none;
+}
+
+.primary:disabled,
+.secondary:disabled {
+	opacity: 0.5;
+	cursor: default;
+}

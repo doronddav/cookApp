@@ -11,6 +11,11 @@ import Navigation from "./components/footerNavigation/Navigation";
 import AddRecipe from "./components/addRecipe/AddRecipe";
 import Profile from "./components/profile/Profile";
 import ScrollToTop from "./components/scrollToTop/ScrollToTop";
+import Explore from "./components/explore/Explore";
+import Groups from "./components/groups/Groups";
+import GroupPage from "./components/groups/GroupPage";
+import { useAuth } from "@clerk/react";
+import { useApi } from "./utils/api";
 import phoneImg from "./assets/phone.jpg";
 import { height } from "@mui/system";
 
@@ -23,10 +28,13 @@ function App() {
 	const [isPopupVisible, setPopupVisible] = useState(false);
 	const [recipeToEdit, setRecipeToEdit] = useState({});
 
-	console.log(window.innerWidth);
+	const { isLoaded, isSignedIn } = useAuth();
+	const api = useApi();
+
+	// The list depends on who is signed in, so load it again when that changes.
 	useEffect(() => {
-		getAllRecipes();
-	}, []);
+		if (isLoaded) getAllRecipes();
+	}, [isLoaded, isSignedIn]);
 
 	const openPopup = () => {
 		setPopupVisible(true);
@@ -36,17 +44,9 @@ function App() {
 		if (isPopupVisible) setPopupVisible(false);
 	};
 	const getAllRecipes = async (e) => {
-		const requestOptions = {
-			method: "GET",
-			headers: { "Content-Type": "application/json" },
-		};
 		try {
-			const res = await fetch(
-				"https://cook-server-e5on.onrender.com/recipes",
-				requestOptions,
-			);
-			const resJson = await res.json();
-			setRecipes(resJson.data.recipes);
+			const data = await api("/recipes");
+			setRecipes(data.recipes);
 		} catch (err) {
 			console.log(err);
 		}
@@ -95,6 +95,7 @@ function App() {
 									closePopup={closePopup}
 									openPopup={openPopup}
 									recipes={recipes}
+									reloadRecipes={getAllRecipes}
 									isPopupVisible={isPopupVisible}
 									recipeToEdit={recipeToEdit}
 									setRecipeToEdit={setRecipeToEdit}
@@ -108,12 +109,19 @@ function App() {
 									openPopup={openPopup}
 									closePopup={closePopup}
 									recipes={recipes}
+									reloadRecipes={getAllRecipes}
 									recipeToEdit={recipeToEdit}
 									setRecipeToEdit={setRecipeToEdit}
 								/>
 							}
 						/>
 						<Route path="/profile" element={<Profile />} />
+						<Route path="/explore" element={<Explore />} />
+						<Route path="/groups" element={<Groups />} />
+						<Route
+							path="/groups/:groupId"
+							element={<GroupPage reloadRecipes={getAllRecipes} />}
+						/>
 					</Routes>
 					<Navigation
 						displaySearchInput={displaySearchInput}

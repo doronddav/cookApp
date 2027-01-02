@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Show, SignInButton, useClerk } from "@clerk/react";
+import { Link } from "react-router-dom";
 import CloseRounded from "@mui/icons-material/CloseRounded";
 import AddRounded from "@mui/icons-material/AddRounded";
 import { displayName, useUsersApi } from "../../utils/usersApi";
@@ -108,6 +109,10 @@ function ProfileForm() {
 					</button>
 				</div>
 			</form>
+
+			<Link to="/groups" className={classes.secondary + " " + classes.linkBtn}>
+				הקבוצות שלי
+			</Link>
 
 			<section className={classes.card}>
 				<h2>משתמשים מקושרים</h2>
