@@ -11,7 +11,7 @@ import ShareToggle from "../shareToggle/ShareToggle";
 import classes from "./addrecipe.module.scss";
 
 const API_URL = import.meta.env.VITE_API_URL || "https://cook-server-e5on.onrender.com/recipes";
-const emptyIngredient = () => ({ amount: "", unit: "", ing: "" });
+const emptyIngredient = () => ({ amount: "", unit: "", ing: "", optional: false });
 
 const autoGrow = (e) => {
 	e.target.style.height = "auto";
@@ -45,7 +45,12 @@ function AddRecipe({ recipes }) {
 		setImg(r.img || "");
 		setIngredients(
 			r.ingredients?.length
-				? r.ingredients.map((i) => ({ amount: i.amount > 0 ? i.amount : "", unit: i.unit || "", ing: i.ing }))
+				? r.ingredients.map((i) => ({
+					amount: i.amount > 0 ? i.amount : "",
+					unit: i.unit || "",
+					ing: i.ing,
+					optional: i.optional === true,
+				}))
 				: [emptyIngredient()]
 		);
 		setMethod(r.method?.length ? r.method : [""]);
@@ -71,7 +76,12 @@ function AddRecipe({ recipes }) {
 			category,
 			ingredients: ingredients
 				.filter((i) => i.ing.trim())
-				.map((i) => ({ amount: toAmount(i.amount) || 0, unit: i.unit, ing: i.ing.trim() })),
+				.map((i) => ({
+					amount: toAmount(i.amount) || 0,
+					unit: i.unit,
+					ing: i.ing.trim(),
+					optional: i.optional === true,
+				})),
 			method: method.map((s) => s.trim()).filter(Boolean),
 		};
 

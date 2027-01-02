@@ -155,7 +155,7 @@ const ChosenRecipe = ({ recipes, openPopup, closePopup, isPopupVisible }) => {
 						onClick={() =>
 							setDraft({
 								...draft,
-								ingredients: [...draft.ingredients, { amount: "", unit: "", ing: "" }],
+								ingredients: [...draft.ingredients, { amount: "", unit: "", ing: "", optional: false }],
 							})
 						}>
 						+ הוסף מצרך
@@ -194,6 +194,19 @@ const ChosenRecipe = ({ recipes, openPopup, closePopup, isPopupVisible }) => {
 		);
 	}
 
+	const required = (recipe.ingredients || []).filter((ing) => !ing.optional);
+	const optional = (recipe.ingredients || []).filter((ing) => ing.optional);
+	const ingredientList = (items) => (
+		<ul className={classes.ingList}>
+			{items.map((ing, idx) => (
+				<li key={idx}>
+					<span className={classes.ingName}>{ing.ing}</span>
+					<span className={classes.ingAmount}>{formatIngredient(ing)}</span>
+				</li>
+			))}
+		</ul>
+	);
+
 	return (
 		<article className={classes.page}>
 			<div className={classes.hero}>
@@ -218,16 +231,17 @@ const ChosenRecipe = ({ recipes, openPopup, closePopup, isPopupVisible }) => {
 
 			<section className={classes.card}>
 				<h2 className={classes.sectionTitle}>
-					מצרכים <small>{recipe.ingredients?.length || 0}</small>
+					מצרכים <small>{required.length}</small>
 				</h2>
-				<ul className={classes.ingList}>
-					{recipe.ingredients?.map((ing, idx) => (
-						<li key={idx}>
-							<span className={classes.ingName}>{ing.ing}</span>
-							<span className={classes.ingAmount}>{formatIngredient(ing)}</span>
-						</li>
-					))}
-				</ul>
+				{ingredientList(required)}
+				{optional.length > 0 && (
+					<div className={classes.optionalBox}>
+						<h3>
+							אופציונלי <small>לא חובה, אפשר להוסיף לפי הטעם</small>
+						</h3>
+						{ingredientList(optional)}
+					</div>
+				)}
 			</section>
 
 			<section className={classes.card}>

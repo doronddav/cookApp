@@ -10,6 +10,7 @@ import mockrecipes from "./static/recipes.json";
 import Navigation from "./components/footerNavigation/Navigation";
 import AddRecipe from "./components/addRecipe/AddRecipe";
 import Profile from "./components/profile/Profile";
+import ScrollToTop from "./components/scrollToTop/ScrollToTop";
 import phoneImg from "./assets/phone.jpg";
 import { height } from "@mui/system";
 
@@ -67,6 +68,7 @@ function App() {
 		<>
 			{isMobile ? (
 				<BrowserRouter>
+					<ScrollToTop />
 					<Header />
 					<Routes>
 						<Route
